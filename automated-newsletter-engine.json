@@ -1,0 +1,255 @@
+{
+  "name": "AI Automated Newsletter Engine",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "subscribe-webhook",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        -32
+      ],
+      "id": "98b31b98-f7b6-4c95-a0ec-ef0735b350db",
+      "name": "Subscribe Webhook"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Newsletter Database"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "subscriber",
+          "mode": "list",
+          "cachedResultName": "subscriber"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "email",
+              "lookupValue": "={{ $json.body.email }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        -32
+      ],
+      "id": "ad3479ed-e03d-4770-8479-eb56f705942c",
+      "name": "Check Existing Subscriber",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cf7ecfcf-d0ad-4446-8ffd-9992f6ce3910",
+              "leftValue": "={{ $('Subscribe Webhook').item.json.body.email }}",
+              "rightValue": "={{ $json.email }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        -32
+      ],
+      "id": "cccfd9b2-7bcc-41a4-b57e-3297acc01c41",
+      "name": "Already Subscribed?"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "You are already subscribed!",
+        "message": "=<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Already Subscribed</title>\n  <style>\n    body { margin: 0; padding: 0; background-color: #f4f6f9; font-family: Arial, sans-serif; }\n    .container { max-width: 600px; margin: 30px auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05); }\n    .header { background-color: #1e293b; padding: 30px; text-align: center; }\n    .header h1 { color: #ffffff; margin: 0; font-size: 26px; font-weight: 700; }\n    .header h1 span { color: #3b82f6; }\n    .content { padding: 40px 30px; color: #334155; line-height: 1.6; }\n    .badge { display: inline-block; background-color: #e0f2fe; color: #0369a1; padding: 6px 12px; border-radius: 20px; font-size: 14px; font-weight: bold; margin-bottom: 20px; }\n    .footer { background-color: #f8fafc; padding: 20px 30px; text-align: center; font-size: 12px; color: #94a3b8; border-top: 1px solid #e2e8f0; }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <div class=\"header\"><h1>Job <span>4U</span></h1></div>\n    <div class=\"content\">\n      <span class=\"badge\">Good News!</span>\n      <h2>You're Already on the List!</h2>\n      <p>Hi there,</p>\n      <p>We noticed that you recently tried to sign up for the <strong>Job 4U</strong> newsletter again. Your email address is already active in our system, and you will continue receiving the latest job opportunities and market insights straight to your inbox.</p>\n      <p>Best regards,<br><strong>The Job 4U Team</strong></p>\n    </div>\n    <div class=\"footer\"><p>&copy; 2026 Job 4U. All rights reserved.</p></div>\n  </div>\n</body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        688,
+        -48
+      ],
+      "id": "e4f16bda-fff2-44c3-b590-bbde8201376b",
+      "name": "Send Already Subscribed Email",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "GMAIL_CREDENTIAL_ID",
+          "name": "Gmail Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "User already exists!",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        912,
+        -48
+      ],
+      "id": "b8f77c04-06d6-43a3-a469-f8a4b9c9511f",
+      "name": "Respond Existing User"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "491841bd-e778-476e-ab61-02c55f36704e",
+              "leftValue": "={{ $json.data.mx_record }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        912,
+        192
+      ],
+      "id": "62c87700-6e8d-49f3-888c-bd994febd959",
+      "name": "Valid Email?"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Newsletter Database"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "all"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email ": "={{ $('Subscribe Webhook').item.json.body.email }}",
+            "name ": "={{ $('Subscribe Webhook').item.json.body.name }}",
+            "subscribe status": "subscribe",
+            "date": "={{ $now }}",
+            "type": "={{ $('Subscribe Webhook').item.json.body['type of job news you want'] }}"
+          },
+          "matchingColumns": [
+            "email "
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1264,
+        -240
+      ],
+      "id": "8f79c746-0d15-4437-9663-d26c1d4a6afb",
+      "name": "Log to All Users Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Newsletter Database"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "subscriber",
+          "mode": "list",
+          "cachedResultName": "subscriber"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $json.data.email }}",
+            "name": "={{ $('Subscribe Webhook').item.json.body.name }}",
+            "type": "={{ $('Subscribe Webhook').item.json.body['type of job news you want'] }}"
+          },
+          "matchingColumns": [
+            "email"
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1264,
+        -32
+      ],
+      "id": "63b1a345-57e2-4149-ad3c-ae5662db0a57",
+      "name": "Add to Active Subscribers",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Validate Email API').item.json.data.email }}",
+        "subject": "Welcome to Job 4U!",
