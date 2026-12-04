@@ -26,3 +26,11 @@ An intelligent, full-lifecycle email automation and newsletter engine built with
 2. Create a Google Sheet with tabs: `all`, `subscriber`, `unsubscriber`, and `sign in record`.
 3. Connect your **Google Gemini**, **SerpApi**, **Gmail**, **Google Sheets**, and **Telegram** credentials.
 4. Configure your email validation API key and activate the triggers.
+
+---
+
+### 👨‍💻 Built By
+**MD SHAHABUDDIN**  
+*AI Automation & Custom AI Agent Specialist*  
+[GitHub](https://github.com/shahabuddinmd) | [LinkedIn](https://www.linkedin.com/in/shahabuddin-md)
+
